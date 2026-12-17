@@ -1,0 +1,45 @@
+name: 反馈使用问题
+description: 搜索、播放、遥控器或安装遇到问题
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里的内容会公开。请先遮住账号、私人片单和本机路径，删去带有密钥的来源地址、Cookie 和令牌。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 使用平台
+      options:
+        - Windows 原生版
+        - Android 手机或平板
+        - Android TV 或电视盒子
+        - 历史版本或其他环境
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 映匣版本、设备和系统版本
+      placeholder: 例如 2.3.2，电视盒子，Android 12
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 怎样重现
+      description: 从哪个页面开始，依次点了什么或按了哪个遥控器键？每次都会出现吗？
+      placeholder: 打开「搜索影片」，选择「遥控器输入」，输入拼音后按上键……
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期结果和实际现象
+      description: 如果有错误提示，请附上原文或遮挡个人信息后的截图。
+    validations:
+      required: true
+  - type: textarea
+    id: playback
+    attributes:
+      label: 播放或来源相关信息（选填）
+      description: 换一条线路后能否播放？切换缓存或超分档位后有何变化？无需粘贴播放链接。
