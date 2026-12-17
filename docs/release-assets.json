@@ -1,9 +1,11 @@
 {
   "repository": "vict1238/YingXia",
-  "latest": "v2.3.0",
+  "latest": "v2.3.2",
   "original_asset_count": 89,
   "original_asset_bytes": 1356670519,
-  "release_count": 15,
+  "release_count": 17,
+  "asset_count": 108,
+  "asset_bytes": 1620029043,
   "releases": [
     {
       "tag": "v1.0",
@@ -644,6 +646,47 @@
           "relative_path": "generated_checksums/YingXia_v2.3.0_SHA256SUMS.txt",
           "size_bytes": 1509,
           "sha256": "1088812f60717e67a9008e3ba8142b657d7cf6dbcf0818526ae3467bc27ddc0b"
+        }
+      ]
+    },
+    {
+      "tag": "v2.3.1",
+      "title": "映匣 v2.3.1 · Android TV 适配测试版",
+      "url": "https://github.com/vict1238/YingXia/releases/tag/v2.3.1",
+      "notes": "releases/YingXia_v2.3.1_Android_README_zh.md",
+      "prerelease": true,
+      "assets": [
+        {
+          "name": "YingXia_v2.3.1_Android.apk",
+          "relative_path": "releases/YingXia_v2.3.1_Android.apk",
+          "size_bytes": 131413206,
+          "sha256": "cda2ee81aa935c81dbea166a2d63b1d2526741cd282f465762af967d81702e99"
+        },
+        {
+          "name": "YingXia_v2.3.1_Android.apk.sha256.txt",
+          "relative_path": "releases/YingXia_v2.3.1_Android.apk.sha256.txt",
+          "size_bytes": 93,
+          "sha256": "bb5e9b93fde10beaa37851cda4b4bb6933d15ca7f9f2b5773dd3c71fb5574354"
+        }
+      ]
+    },
+    {
+      "tag": "v2.3.2",
+      "title": "映匣 v2.3.2 · Android TV 内置遥控键盘",
+      "url": "https://github.com/vict1238/YingXia/releases/tag/v2.3.2",
+      "notes": "releases/YingXia_v2.3.2_Android_README_zh.md",
+      "assets": [
+        {
+          "name": "YingXia_v2.3.2_Android.apk",
+          "relative_path": "releases/YingXia_v2.3.2_Android.apk",
+          "size_bytes": 131935900,
+          "sha256": "0a6386e02bd8f582495dafdb7bcb2430ccfc1c507c7fe241e9687653577886d2"
+        },
+        {
+          "name": "YingXia_v2.3.2_Android.apk.sha256.txt",
+          "relative_path": "releases/YingXia_v2.3.2_Android.apk.sha256.txt",
+          "size_bytes": 93,
+          "sha256": "48f001ba0acbac405ebf5004345670835109ecbc63d539cf8079cb2396686550"
         }
       ]
     },

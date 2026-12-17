@@ -1,0 +1,78 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: Go backends and Windows launcher
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.2'
+          cache: false
+      - name: Test and vet both Go modules on Windows
+        env:
+          CGO_ENABLED: '0'
+          GOPROXY: 'off'
+        run: |
+          foreach ($module in 'native_windows_core', 'native_android_core') {
+            Push-Location $module
+            go test -mod=vendor -count=1 -timeout=2m ./...
+            if ($LASTEXITCODE) { throw "Tests failed in $module" }
+            go vet -mod=vendor ./...
+            if ($LASTEXITCODE) { throw "Vet failed in $module" }
+            Pop-Location
+          }
+      - name: Build and check the single-file launcher
+        run: ./tools/test-launcher.ps1
+
+  flutter:
+    name: Flutter / ${{ matrix.client }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        client: [native_windows_client, native_android_client]
+    defaults:
+      run:
+        working-directory: ${{ matrix.client }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub --reporter expanded
+
+  releases:
+    name: Release index
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./tools/check-releases.ps1
+      - name: Compare published files with GitHub
+        if: github.event_name == 'workflow_dispatch'
+        run: ./tools/check-releases.ps1 -Online
