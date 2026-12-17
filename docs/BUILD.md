@@ -36,7 +36,7 @@ D:\YingXiaTools\
 
 ## Windows 原生版
 
-在仓库根目录的 PowerShell 中执行：
+在仓库根目录用 PowerShell 7.3 或更高版本执行以下命令。
 
 ```powershell
 $taskTools = 'D:\YingXiaTools'
@@ -61,7 +61,17 @@ Pop-Location
 
 客户端脚本编译 Flutter / C++ 插件，再加入 Go 后台、运行组件和许可；启动器生成包含这些文件的单 EXE，首次启动释放并核对文件哈希。启动器拒绝覆盖已有输出文件，后续构建请使用新文件名。
 
-默认会从当前播放器源码编译。`-ReuseRendererDll` 是用于复用既有固定哈希组件的可选参数，普通源码构建无需使用。只有修改启动器图标或资源时，才需要先运行 `launcher/build_resources.ps1` 重新生成 `.syso`。
+默认从当前播放器源码编译。只有复用固定哈希的渲染组件时才需要 `-ReuseRendererDll`。
+
+### 更新 Windows 文件属性和图标
+
+日常打包直接使用仓库里的 `resource_windows_amd64.syso`。变更版本时，同步更新客户端 `pubspec.yaml` 和启动器的 `main.go`、`build_launcher.ps1`、`launcher.rc`、`launcher.manifest`。修改版本或图标后，从仓库根目录重新编译资源，并提交更新后的 `.syso`。此步骤使用 LLVM 的 `llvm-objcopy` 移除本机调试路径。已装 LLVM 并加入 PATH 时可省略 `-Objcopy`，也可以使用 Android NDK 中的副本。
+
+```powershell
+$native = Join-Path $taskTools 'native'
+$objcopy = Join-Path $native 'android_sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-objcopy.exe'
+./native_windows_client/launcher/build_resources.ps1 -ToolsRoot $native -Objcopy $objcopy
+```
 
 ## Android：正式 AAR 与自有签名
 
@@ -112,11 +122,15 @@ Pop-Location
 
 脚本复制正式 AAR，并调用 `apksigner` 验证签名。候选输出为 `native_android_client/build/candidates/YingXia_v2.3.2_Android.apk`，版本号取自 `pubspec.yaml`。示例采用脚本的 `-Online` 入口；首次构建需网络，离线构建须另行准备完整缓存并设置对应工具的离线选项。`-Fixture` 与 `-QaGpu` 供独立测试包使用，不用于正式交付。
 
-## 检查与历史版本
+## 开发检查
+
+在 Windows x64 上将 Go 加入 PATH，使用 PowerShell 7.3 或更高版本从仓库根目录运行 `pwsh -NoProfile -File ./tools/test-launcher.ps1`。脚本在临时目录里打包一套测试文件，核对 EXE 文件属性、解压校验和已有文件保护，再运行启动器的 Go 测试和静态检查。它会准备 `go:embed` 所需的文件，无需预先构建 Flutter 桌面端。
 
 在相应 Go 后台目录运行 `go test -mod=vendor ./...` 和 `go vet -mod=vendor ./...`；在相应 Flutter 客户端运行 `flutter analyze` 和 `flutter test`。使用隔离测试目录，避免改动日常收藏、历史和设置。构建与单元测试完成后，还应对最终相同字节进行目标平台的安装、启动和播放检查；现有发布验证记录位于 [`../releases/`](../releases/)。
 
-历史 Windows WebView 版仅需 Go 构建，运行时需要系统提供 Microsoft WebView2 Runtime。在 `current_source/` 中：
+## 历史版本
+
+历史 Windows WebView 版仅需 Go 构建，运行时需要系统提供 Microsoft WebView2 Runtime。在 `current_source/` 中运行以下命令。
 
 ```powershell
 $env:CGO_ENABLED = '0'

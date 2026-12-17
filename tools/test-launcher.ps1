@@ -20,8 +20,17 @@ try {
   }
   Set-Content -LiteralPath 'test bundle/data/app.so' -Value 'test data'
   $result = ./build_launcher.ps1 @build | ConvertFrom-Json
-  if ($result.bundle_files -ne 4 -or (Get-Item -LiteralPath $build.OutputExe).Length -eq 0) {
+  $exe = Get-Item -LiteralPath $build.OutputExe
+  if ($result.bundle_files -ne 4 -or $exe.Length -eq 0) {
     throw 'Expected a launcher with four runtime files and no debug symbols.'
+  }
+  $pubspec = Get-Content -LiteralPath (Join-Path $launcher '../pubspec.yaml') -Raw
+  if ($pubspec -notmatch '(?m)^version:\s*(\d+\.\d+\.\d+)\+') { throw 'Missing client version.' }
+  $version = $Matches[1]
+  $info = $exe.VersionInfo
+  if ($info.FileVersion -ne $version -or $info.ProductVersion -ne $version -or
+      $info.OriginalFilename -ne "YingXia_v${version}_Native_Windows_x64.exe") {
+    throw "Expected Windows file properties for $version, got $($info.FileVersion) / $($info.OriginalFilename). Rebuild launcher resources."
   }
   try {
     ./build_launcher.ps1 @build
