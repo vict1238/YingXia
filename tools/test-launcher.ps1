@@ -1,7 +1,7 @@
 #Requires -Version 7.3
 # Package a tiny runtime in a clean directory without touching an existing payload.
 $ErrorActionPreference = 'Stop'
-$go = (Get-Command go -CommandType Application).Source
+$go = (Get-Command go -CommandType Application | Select-Object -First 1).Source
 $launcher = Join-Path $PSScriptRoot '../native_windows_client/launcher'
 $scratch = [IO.Directory]::CreateTempSubdirectory('yingxia-launcher-')
 Push-Location -LiteralPath $scratch.FullName
