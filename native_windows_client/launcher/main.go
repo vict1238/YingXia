@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-//go:embed payload/*
+//go:embed payload/bundle.zip payload/manifest.json
 var assets embed.FS
 
 const appVersion = "2.3.0-native-windows"

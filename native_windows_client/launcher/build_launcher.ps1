@@ -6,13 +6,19 @@ param(
 $ErrorActionPreference = 'Stop'
 $taskLauncherSource = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'main.go'))
 if ($taskLauncherSource -notmatch 'const appVersion = "2\.3\.0-native-windows"') { throw 'Launcher version and bundle manifest must match.' }
-$BundleRoot = [IO.Path]::GetFullPath($BundleRoot)
-$OutputExe = [IO.Path]::GetFullPath($OutputExe)
+$BundleRoot = (Resolve-Path -LiteralPath $BundleRoot).ProviderPath
+$OutputExe = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputExe)
 $payloadRoot = Join-Path $PSScriptRoot 'payload'
 $archivePath = Join-Path $payloadRoot 'bundle.zip'
 if (Test-Path -LiteralPath $OutputExe) { throw 'Preserve existing published artifacts; choose a new output filename.' }
+foreach ($required in 'yingxia_native.exe', 'yingxia_backend.exe', 'flutter_windows.dll', 'data/app.so') {
+  if (-not (Test-Path -LiteralPath (Join-Path $BundleRoot $required) -PathType Leaf)) {
+    throw "Missing runtime file: $required"
+  }
+}
 $files = @(Get-ChildItem -LiteralPath $BundleRoot -Recurse -File | Where-Object { $_.Extension -ne '.pdb' } | Sort-Object FullName)
 $manifestFiles = @()
+[IO.Directory]::CreateDirectory($payloadRoot) | Out-Null
 $stream = [IO.File]::Open($archivePath,[IO.FileMode]::Create)
 $archive = [IO.Compression.ZipArchive]::new($stream,[IO.Compression.ZipArchiveMode]::Create)
 try {

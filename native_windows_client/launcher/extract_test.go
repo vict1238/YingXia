@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -34,6 +35,29 @@ func testBundle(t *testing.T) ([]byte, bundleManifest) {
 	digest := sha256.Sum256(data.Bytes())
 	manifest.BundleSHA256 = hex.EncodeToString(digest[:])
 	return data.Bytes(), manifest
+}
+
+// Exercise the archive produced by build_launcher.ps1 with the real extractor.
+func TestEmbeddedBundle(t *testing.T) {
+	bundle, err := assets.ReadFile("payload/bundle.zip")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := assets.ReadFile("payload/manifest.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var manifest bundleManifest
+	if err := json.Unmarshal(raw, &manifest); err != nil {
+		t.Fatal(err)
+	}
+	digest := sha256.Sum256(bundle)
+	if hex.EncodeToString(digest[:]) != manifest.BundleSHA256 {
+		t.Fatal("embedded bundle checksum mismatch")
+	}
+	if _, err := prepareRuntime(filepath.Join(t.TempDir(), "cache"), bundle, manifest); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestBundleCacheExtractionAndRepair(t *testing.T) {
