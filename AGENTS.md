@@ -1,4 +1,8 @@
-# Current player iteration: Windows and Android 2.3.0
+# Current repository
+
+Windows and Android ship independently. Check the client pubspecs, README.md and CHANGELOG.md for current versions. For Android TV, also read the 2.3.1 and 2.3.2 notes in releases/. Build and test instructions are in docs/BUILD.md. The dated notices below record earlier deliveries. Preserve published artifacts, user data and all applicable project constraints.
+
+# Player release: Windows and Android 2.3.0
 
 Latest user-directed work changes BOTH native_windows_client/native_windows_core and native_android_client/native_android_core. Releases are YingXia_v2.3.0_Native_Windows_x64.exe and YingXia_v2.3.0_Android.apk; preserve them and all earlier software/source archives. Read their 2.3 README, VALIDATION and PACKAGING records before further work. Keep historical native_client/native_core/current_source unchanged.
 
@@ -35,7 +39,7 @@ Keep `current_source/` (WebView), `native_client/` (Android and frozen Windows 2
 # YingXia project handoff
 
 This folder is an existing user-directed software project, not a request to start over.
-Read `00_READ_ME_FIRST.md`, `02_PROJECT_CONTEXT.md`, `03_CURRENT_STATE_AND_LIMITATIONS.md`, and `04_CODE_MAP_AND_BUILD.md` first.
+Read `docs/handoff/00_READ_ME_FIRST.md`, `docs/handoff/02_PROJECT_CONTEXT.md`, `docs/handoff/03_CURRENT_STATE_AND_LIMITATIONS.md`, and `docs/handoff/04_CODE_MAP_AND_BUILD.md` first.
 
 Latest authorized development is Windows native `2.1.0-native-windows` in `native_windows_client/`. Its final single EXE is `releases/YingXia_v2.1.0_Native_Windows_x64.exe`; the same tested bytes were published without rebuilding after runtime QA. Read `releases/YingXia_v2.1.0_Native_Windows_README_zh.md`, `releases/YingXia_v2.1.0_Native_Windows_VALIDATION.json`, `releases/YingXia_v2.1.0_Native_Windows_PACKAGING.json`, and `native_windows_client/README_zh.md` for this iteration.
 
